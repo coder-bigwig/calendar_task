@@ -13,6 +13,10 @@ npm install
 npm run start
 ```
 
+## APK Download
+
+- Build URL: https://expo.dev/accounts/jyhxl/projects/calendar-tasks/builds/baddb3ad-6e0d-4a70-b870-1a0c9f520b72
+
 Then press:
 - `a` for Android emulator/device
 - `i` for iOS simulator (macOS)
