@@ -14,16 +14,10 @@ export function useStatsPage() {
     month: taskStore.getMonthTaskSummary(anchorDate.value)
   }));
 
-  const expenseSummaries = computed(() => ({
-    day: taskStore.getDateExpenseSummary(anchorDate.value),
-    week: taskStore.getWeekExpenseSummary(anchorDate.value),
-    month: taskStore.getMonthExpenseSummary(anchorDate.value)
-  }));
-
   const spotlight = computed(() => ({
     todayTaskTotal: taskSummaries.value.day.total,
     todayTaskCompleted: taskSummaries.value.day.completed,
-    todayExpenseAmount: expenseSummaries.value.day.totalAmount
+    todayTaskRate: taskSummaries.value.day.rate
   }));
 
   const shiftAnchorDate = (offset: number) => {
@@ -33,7 +27,6 @@ export function useStatsPage() {
   return {
     anchorDate,
     taskSummaries,
-    expenseSummaries,
     spotlight,
     shiftAnchorDate
   };

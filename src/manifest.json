@@ -2,8 +2,8 @@
   "name": "Calendar Task App",
   "appid": "__UNI__CALENDAR_TASK_APP",
   "description": "Calendar task manager rebuilt with uni-app.",
-  "versionName": "3.0.2",
-  "versionCode": "302",
+  "versionName": "3.0.3",
+  "versionCode": "303",
   "transformPx": false,
   "app-plus": {
     "usingComponents": true,

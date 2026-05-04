@@ -1,5 +1,5 @@
 <script setup lang="ts">
-type TabId = "home" | "ledger" | "status";
+type TabId = "home" | "status";
 
 const props = defineProps<{
   current: TabId;
@@ -7,7 +7,6 @@ const props = defineProps<{
 
 const tabMap: Record<TabId, string> = {
   home: "/pages/home/index",
-  ledger: "/pages/ledger/index",
   status: "/pages/stats/index"
 };
 
@@ -28,14 +27,6 @@ const goPage = (target: TabId) => {
         <view class="home-body" />
       </view>
       <text class="tab-label">Home</text>
-    </view>
-    <view class="tab-item" :class="{ active: current === 'ledger' }" @tap="goPage('ledger')">
-      <view class="tab-icon ledger-icon">
-        <view class="ledger-line line-a" />
-        <view class="ledger-line line-b" />
-        <view class="ledger-line line-c" />
-      </view>
-      <text class="tab-label">Ledger</text>
     </view>
     <view class="tab-item" :class="{ active: current === 'status' }" @tap="goPage('status')">
       <view class="tab-icon stats-icon">
@@ -104,34 +95,6 @@ const goPage = (target: TabId) => {
   border: 4rpx solid currentColor;
   border-radius: 5rpx;
   background: transparent;
-}
-
-.ledger-icon {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.ledger-line {
-  height: 4rpx;
-  border-radius: 999rpx;
-  background: currentColor;
-}
-
-.ledger-line + .ledger-line {
-  margin-top: 5rpx;
-}
-
-.line-a {
-  width: 30rpx;
-}
-
-.line-b {
-  width: 22rpx;
-}
-
-.line-c {
-  width: 26rpx;
 }
 
 .stats-icon {

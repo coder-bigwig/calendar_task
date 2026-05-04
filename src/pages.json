@@ -7,12 +7,6 @@
       }
     },
     {
-      "path": "pages/ledger/index",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
       "path": "pages/stats/index",
       "style": {
         "navigationStyle": "custom"

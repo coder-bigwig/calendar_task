@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import AppTabBar from "@/components/AppTabBar.vue";
-import ExpenseSummaryCard from "@/components/ExpenseSummaryCard.vue";
 import RateSummaryCard from "@/components/RateSummaryCard.vue";
 import { useStatsPage } from "@/composables/useStatsPage";
 
-const { anchorDate, taskSummaries, expenseSummaries, spotlight, shiftAnchorDate } = useStatsPage();
+const { anchorDate, taskSummaries, spotlight, shiftAnchorDate } = useStatsPage();
 let touchStartX = 0;
 let touchStartY = 0;
 
@@ -48,8 +47,8 @@ const onTouchEnd = (event: TouchEvent) => {
               <text class="spotlight-label">Tasks done</text>
             </view>
             <view class="spotlight-chip">
-              <text class="spotlight-value">¥{{ spotlight.todayExpenseAmount.toFixed(2) }}</text>
-              <text class="spotlight-label">Spent today</text>
+              <text class="spotlight-value">{{ spotlight.todayTaskRate }}%</text>
+              <text class="spotlight-label">Completion rate</text>
             </view>
           </view>
         </view>
@@ -57,10 +56,6 @@ const onTouchEnd = (event: TouchEvent) => {
         <RateSummaryCard title="Daily Completion Rate" :summary="taskSummaries.day" accent-color="#2E7BC2" />
         <RateSummaryCard title="Weekly Completion Rate" :summary="taskSummaries.week" accent-color="#3C9A72" />
         <RateSummaryCard title="Monthly Completion Rate" :summary="taskSummaries.month" accent-color="#D28B31" />
-
-        <ExpenseSummaryCard title="Daily Spending" :summary="expenseSummaries.day" accent-color="#B95A3D" />
-        <ExpenseSummaryCard title="Weekly Spending" :summary="expenseSummaries.week" accent-color="#4E7A5D" />
-        <ExpenseSummaryCard title="Monthly Spending" :summary="expenseSummaries.month" accent-color="#B58B36" />
       </view>
     </scroll-view>
 
