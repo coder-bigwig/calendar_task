@@ -1,9 +1,9 @@
 {
-  "latestVersion": "3.0.0",
-  "versionCode": 300,
-  "tag": "v3.0.0",
+  "latestVersion": "3.0.1",
+  "versionCode": 301,
+  "tag": "v3.0.1",
   "apkFileName": "app-debug.apk",
-  "apkUrl": "https://gitee.com/coder-big/calendar_money/releases/download/v3.0.0/app-debug.apk",
-  "updateLog": "新增 Ledger、权限引导、微信支付提醒",
+  "apkUrl": "https://gitee.com/coder-big/calendar_money/releases/download/v3.0.1/app-debug.apk",
+  "updateLog": "增强微信支付捕获后的记账入口，提升通知优先级并尝试直接打开记账页。",
   "force": false
 }

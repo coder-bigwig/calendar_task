@@ -90,6 +90,7 @@ public class PaymentNotificationListenerService extends NotificationListenerServ
             payload.put("sourceKey", sourceKey);
             NativePayloadStore.saveLaunchPayload(this, payload.toString());
             NativeNotificationHelper.showCaptureNotification(this, payload.toString(), amount);
+            NativeNotificationHelper.openCaptureEntry(this, payload.toString());
         } catch (JSONException ignored) {
         }
     }
