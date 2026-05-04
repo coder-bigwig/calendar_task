@@ -1,83 +1,57 @@
-# Calendar + Task + Stats App (Expo)
+# Calendar Task App (uni-app)
 
-Mobile-first TODO app with:
-- Calendar as the main entry
-- Daily task list with quick completion toggle
-- Long task import to multiple dates
-- Completion stats (day/week/month)
+项目已经从 Expo / React Native 重构为 `uni-app + Vue 3 + Pinia + TypeScript` 结构，原有功能保留：
+
+- 日历选择日期查看任务
+- 创建、编辑、完成任务
+- 长期任务批量导入
+- 日 / 周 / 月完成率统计
 
 ## Run
 
 ```bash
 npm install
-npm run start
+npm run dev:h5
 ```
 
-## APK Download
+## Common Commands
 
-- Build URL: https://expo.dev/accounts/jyhxl/projects/calendar-tasks/builds/baddb3ad-6e0d-4a70-b870-1a0c9f520b72
+```bash
+npm run build:h5
+npm run dev:mp-weixin
+npm run type-check
+```
 
-Then press:
-- `a` for Android emulator/device
-- `i` for iOS simulator (macOS)
-- `w` for Web preview
-
-## Key Structure
+## Structure
 
 ```txt
-App.tsx
 src/
+  App.vue
+  main.ts
+  pages.json
+  manifest.json
+  pages/
+    home/index.vue
+    stats/index.vue
   components/
-    MonthCalendar.tsx
-    TaskItem.tsx
-    TaskEditorModal.tsx
-    LongTaskImportModal.tsx
-    RateCard.tsx
-  screens/
-    HomeScreen.tsx
-    StatsScreen.tsx
-  store/
-    useTaskStore.ts
+    AppTabBar.vue
+    CalendarPanel.vue
+    DateJumpPopup.vue
+    LongTaskImportPopup.vue
+    RateSummaryCard.vue
+    TaskEditorPopup.vue
+    TaskItemCard.vue
+  composables/
+    useHomeTaskPage.ts
+    useStatsPage.ts
+  stores/
+    task.ts
   types/
     task.ts
   utils/
     date.ts
 ```
 
-## Data Model
-
-`Task`
-- `id`
-- `date` (`YYYY-MM-DD`)
-- `title`
-- `isCompleted`
-- `isFromLongTask`
-- `sourceLongTaskId` (optional)
-- `createdAt`
-- `updatedAt`
-
-`LongTask`
-- `id`
-- `title`
-- `createdAt`
-- `updatedAt`
-
-Long task import strategy:
-- Create one `LongTask`
-- Generate one independent `Task` instance per selected date
-- Link each task by `sourceLongTaskId`
-- Completion state is independent per date/task instance
-
-## Core Logic
-
-- Date click switches selected day and renders its tasks
-- Task list is always sorted: uncompleted first, completed last
-- Tap square to toggle completion
-- Tap task body to edit title
-- Long task modal supports multi-date import
-- Stats page computes completion rate for day/week/month
-
 ## Storage
 
-- Zustand + AsyncStorage (`persist`)
-- Offline-ready local data persistence
+数据通过 `uni.setStorageSync` / `uni.getStorageSync` 持久化，离线可用。

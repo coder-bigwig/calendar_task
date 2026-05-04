@@ -1,1 +1,11 @@
 node_modules
+dist
+unpackage
+.hbuilderx
+.vite
+android-wrapper/.gradle
+android-wrapper/build
+android-wrapper/app/build
+android-wrapper/local.properties
+.tools
+*.apk

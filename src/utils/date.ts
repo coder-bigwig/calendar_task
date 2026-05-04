@@ -26,3 +26,6 @@ export const startOfWeek = (dateKey: string) => dayjs(dateKey).startOf("week");
 export const endOfWeek = (dateKey: string) => dayjs(dateKey).endOf("week");
 export const startOfMonth = (dateKey: string) => dayjs(dateKey).startOf("month");
 export const endOfMonth = (dateKey: string) => dayjs(dateKey).endOf("month");
+
+export const isValidDateKey = (value: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) && dayjs(value).isValid() && dayjs(value).format(DATE_FMT) === value;
