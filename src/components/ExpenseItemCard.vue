@@ -19,7 +19,7 @@ const formatOccurredAt = (value: string) => dayjs(value).format("HH:mm");
     <view class="expense-body" @tap="emit('edit')">
       <view class="expense-topline">
         <text class="expense-time">{{ formatOccurredAt(props.expense.occurredAt) }}</text>
-        <text class="expense-source">{{ props.expense.source === "wechat-notification" ? "Notify" : "Ledger" }}</text>
+        <text class="expense-source">{{ props.expense.source === "wechat" ? "Import" : "Ledger" }}</text>
       </view>
       <text class="expense-title">{{ props.expense.merchant }}</text>
       <text v-if="props.expense.note" class="expense-note">{{ props.expense.note }}</text>

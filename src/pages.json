@@ -13,12 +13,6 @@
       }
     },
     {
-      "path": "pages/permissions/index",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
       "path": "pages/stats/index",
       "style": {
         "navigationStyle": "custom"

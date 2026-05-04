@@ -51,10 +51,6 @@ const onTouchEnd = (event: TouchEvent) => {
               <text class="spotlight-value">¥{{ spotlight.todayExpenseAmount.toFixed(2) }}</text>
               <text class="spotlight-label">Spent today</text>
             </view>
-            <view class="spotlight-chip">
-              <text class="spotlight-value">{{ spotlight.pendingLedgerDraftCount }}</text>
-              <text class="spotlight-label">Pending ledger</text>
-            </view>
           </view>
         </view>
 

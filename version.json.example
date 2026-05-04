@@ -1,9 +1,9 @@
 {
-  "latestVersion": "3.0.1",
-  "versionCode": 301,
-  "tag": "v3.0.1",
+  "latestVersion": "3.0.2",
+  "versionCode": 302,
+  "tag": "v3.0.2",
   "apkFileName": "app-debug.apk",
-  "apkUrl": "https://gitee.com/coder-big/calendar_money/releases/download/v3.0.1/app-debug.apk",
-  "updateLog": "增强微信支付捕获后的记账入口，提升通知优先级并尝试直接打开记账页。",
+  "apkUrl": "https://gitee.com/coder-big/calendar_money/releases/download/v3.0.2/app-debug.apk",
+  "updateLog": "删除微信支付通知捕获、支付草稿和权限引导，保留手动记账与 CSV 导入。",
   "force": false
 }

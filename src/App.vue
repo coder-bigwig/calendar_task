@@ -1,58 +1,9 @@
 <script setup lang="ts">
 import { onHide, onLaunch, onShow } from "@dcloudio/uni-app";
-import { onUnmounted } from "vue";
-import { useTaskStore } from "@/stores/task";
-import {
-  clearNativeLaunchPayload,
-  listenNativeLaunchPayload,
-  readNativeLaunchPayload,
-  type NativeLaunchPayload
-} from "@/utils/nativeBridge";
 import { fetchRemoteVersionInfo, presentUpdateDialog, shouldPromptForUpdate } from "@/utils/update";
 
-const taskStore = useTaskStore();
 let hasCheckedAppUpdate = false;
 let isCheckingAppUpdate = false;
-
-const routeToLedger = (draftId: string) => {
-  if (!draftId) {
-    return;
-  }
-
-  uni.reLaunch({
-    url: `/pages/ledger/index?draftId=${draftId}`
-  });
-};
-
-const handleNativeLaunchPayload = (incomingPayload?: NativeLaunchPayload) => {
-  const payload = incomingPayload ?? readNativeLaunchPayload();
-  if (!payload) {
-    return;
-  }
-
-  let draftId = "";
-  if (payload.type === "payment_capture") {
-    draftId = taskStore.ingestNativePayment({
-      amount: payload.amount,
-      occurredAt: payload.occurredAt,
-      merchant: payload.merchant,
-      draftId: payload.draftId,
-      sourceKey: payload.sourceKey
-    });
-  } else if (payload.type === "ledger_reminder") {
-    draftId = payload.draftId;
-    taskStore.markLedgerDraftPending(payload.draftId);
-  }
-
-  clearNativeLaunchPayload();
-  if (!draftId) {
-    return;
-  }
-
-  setTimeout(() => {
-    routeToLedger(draftId);
-  }, 0);
-};
 
 const checkAppUpdate = async () => {
   if (hasCheckedAppUpdate || isCheckingAppUpdate) {
@@ -75,25 +26,15 @@ const checkAppUpdate = async () => {
 
 onLaunch(() => {
   console.log("Calendar app launch");
-  handleNativeLaunchPayload();
   checkAppUpdate();
 });
 
 onShow(() => {
   console.log("Calendar app show");
-  handleNativeLaunchPayload();
 });
 
 onHide(() => {
   console.log("Calendar app hide");
-});
-
-const stopListeningNativeLaunchPayload = listenNativeLaunchPayload((payload) => {
-  handleNativeLaunchPayload(payload);
-});
-
-onUnmounted(() => {
-  stopListeningNativeLaunchPayload();
 });
 </script>
 

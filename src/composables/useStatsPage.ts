@@ -1,13 +1,11 @@
 import dayjs from "dayjs";
 import { computed, ref } from "vue";
-import { storeToRefs } from "pinia";
 import { useTaskStore } from "@/stores/task";
 import type { ISODate } from "@/types/task";
 import { toDateKey } from "@/utils/date";
 
 export function useStatsPage() {
   const taskStore = useTaskStore();
-  const { pendingLedgerDraftCount } = storeToRefs(taskStore);
   const anchorDate = ref<ISODate>(toDateKey(new Date()));
 
   const taskSummaries = computed(() => ({
@@ -23,7 +21,6 @@ export function useStatsPage() {
   }));
 
   const spotlight = computed(() => ({
-    pendingLedgerDraftCount: pendingLedgerDraftCount.value,
     todayTaskTotal: taskSummaries.value.day.total,
     todayTaskCompleted: taskSummaries.value.day.completed,
     todayExpenseAmount: expenseSummaries.value.day.totalAmount

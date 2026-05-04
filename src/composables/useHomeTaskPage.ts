@@ -1,13 +1,11 @@
 import dayjs, { type Dayjs } from "dayjs";
 import { computed, ref } from "vue";
-import { storeToRefs } from "pinia";
 import { useTaskStore } from "@/stores/task";
 import type { ISODate, Task } from "@/types/task";
 import { toDateKey } from "@/utils/date";
 
 export function useHomeTaskPage() {
   const taskStore = useTaskStore();
-  const { markedTaskDates, pendingLedgerDraftCount } = storeToRefs(taskStore);
 
   const today = toDateKey(new Date());
   const selectedDate = ref<ISODate>(today);
@@ -96,8 +94,7 @@ export function useHomeTaskPage() {
   };
 
   return {
-    markedDates: markedTaskDates,
-    pendingLedgerDraftCount,
+    markedDates: computed(() => taskStore.markedTaskDates),
     month,
     selectedDate,
     selectedDateTasks,

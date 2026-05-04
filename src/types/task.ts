@@ -24,7 +24,7 @@ export type CompletionSummary = {
   rate: number;
 };
 
-export type ExpenseSource = "manual" | "wechat" | "wechat-notification";
+export type ExpenseSource = "manual" | "wechat";
 
 export type ExpenseRecord = {
   id: string;
@@ -69,34 +69,8 @@ export type WechatImportResult = {
   totalAmount: number;
 };
 
-export type LedgerDraftStatus = "pending" | "scheduled" | "completed" | "dismissed";
-
-export type LedgerDraft = {
-  id: string;
-  amount: number;
-  merchant: string;
-  note: string;
-  occurredAt: string;
-  defaultDate: ISODate;
-  remindAt?: string;
-  source: ExpenseSource;
-  status: LedgerDraftStatus;
-  sourceKey?: string;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type NativePaymentPayload = {
-  amount: number;
-  occurredAt: string;
-  merchant?: string;
-  draftId?: string;
-  sourceKey?: string;
-};
-
 export type PersistedTaskState = {
   tasksByDate: Record<ISODate, Task[]>;
   longTasks: Record<string, LongTask>;
   expensesByDate: Record<ISODate, ExpenseRecord[]>;
-  ledgerDrafts: Record<string, LedgerDraft>;
 };

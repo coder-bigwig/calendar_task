@@ -6,9 +6,7 @@ import type {
   ExpenseRecord,
   ExpenseSummary,
   ISODate,
-  LedgerDraft,
   LongTask,
-  NativePaymentPayload,
   PersistedTaskState,
   Task,
   WechatImportResult
@@ -38,8 +36,7 @@ const IMPORT_ERROR_MESSAGE = "没有识别到微信账单表头，请粘贴包�
 const emptyState = (): PersistedTaskState => ({
   tasksByDate: {},
   longTasks: {},
-  expensesByDate: {},
-  ledgerDrafts: {}
+  expensesByDate: {}
 });
 
 const makeId = (prefix: string) =>
@@ -95,25 +92,6 @@ const createExpense = (date: ISODate, input: ExpenseInput): ExpenseRecord => {
     transactionType: input.transactionType?.trim(),
     status: input.status?.trim(),
     externalId: input.externalId?.trim(),
-    createdAt: now,
-    updatedAt: now
-  };
-};
-
-const createLedgerDraft = (payload: NativePaymentPayload): LedgerDraft => {
-  const now = new Date().toISOString();
-  const occurredAt = dayjs(payload.occurredAt).isValid() ? dayjs(payload.occurredAt).toISOString() : now;
-
-  return {
-    id: payload.draftId?.trim() || makeId("draft"),
-    amount: roundCurrency(payload.amount),
-    merchant: payload.merchant?.trim() ?? "",
-    note: "",
-    occurredAt,
-    defaultDate: toDateKey(occurredAt),
-    source: "wechat-notification",
-    status: "pending",
-    sourceKey: payload.sourceKey?.trim(),
     createdAt: now,
     updatedAt: now
   };
@@ -188,8 +166,7 @@ const readPersistedState = (): PersistedTaskState => {
     return {
       tasksByDate: parsed.tasksByDate ?? {},
       longTasks: parsed.longTasks ?? {},
-      expensesByDate: parsed.expensesByDate ?? {},
-      ledgerDrafts: parsed.ledgerDrafts ?? {}
+      expensesByDate: parsed.expensesByDate ?? {}
     };
   } catch (error) {
     console.warn("Failed to read app state", error);
@@ -359,19 +336,6 @@ export const sortExpensesForDisplay = (expenses: ExpenseRecord[]) =>
     return new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime();
   });
 
-export const sortDraftsForDisplay = (drafts: LedgerDraft[]) =>
-  [...drafts].sort((left, right) => {
-    const leftRank = left.status === "scheduled" ? 0 : 1;
-    const rightRank = right.status === "scheduled" ? 0 : 1;
-    if (leftRank !== rightRank) {
-      return leftRank - rightRank;
-    }
-
-    const leftTime = left.remindAt ? new Date(left.remindAt).getTime() : new Date(left.occurredAt).getTime();
-    const rightTime = right.remindAt ? new Date(right.remindAt).getTime() : new Date(right.occurredAt).getTime();
-    return rightTime - leftTime;
-  });
-
 export const useTaskStore = defineStore("task", {
   state: (): PersistedTaskState => readPersistedState(),
   getters: {
@@ -380,14 +344,6 @@ export const useTaskStore = defineStore("task", {
     },
     markedExpenseDates(state) {
       return new Set(Object.keys(state.expensesByDate).filter((dateKey) => (state.expensesByDate[dateKey] ?? []).length > 0));
-    },
-    activeLedgerDrafts(state) {
-      return sortDraftsForDisplay(
-        Object.values(state.ledgerDrafts).filter((draft) => draft.status === "pending" || draft.status === "scheduled")
-      );
-    },
-    pendingLedgerDraftCount(): number {
-      return this.activeLedgerDrafts.length;
     }
   },
   actions: {
@@ -395,8 +351,7 @@ export const useTaskStore = defineStore("task", {
       writePersistedState({
         tasksByDate: this.tasksByDate,
         longTasks: this.longTasks,
-        expensesByDate: this.expensesByDate,
-        ledgerDrafts: this.ledgerDrafts
+        expensesByDate: this.expensesByDate
       });
     },
     addTask(date: ISODate, title: string) {
@@ -651,137 +606,6 @@ export const useTaskStore = defineStore("task", {
         totalAmount
       };
     },
-    ingestNativePayment(payload: NativePaymentPayload) {
-      if (!Number.isFinite(payload.amount) || payload.amount <= 0) {
-        return "";
-      }
-
-      if (payload.draftId && this.ledgerDrafts[payload.draftId]) {
-        return payload.draftId;
-      }
-
-      if (payload.sourceKey) {
-        const existing = Object.values(this.ledgerDrafts).find((draft) => draft.sourceKey === payload.sourceKey);
-        if (existing) {
-          return existing.id;
-        }
-      }
-
-      const draft = createLedgerDraft(payload);
-      this.ledgerDrafts = {
-        ...this.ledgerDrafts,
-        [draft.id]: draft
-      };
-      this.persistState();
-      return draft.id;
-    },
-    scheduleLedgerDraft(draftId: string, remindAt: string) {
-      const draft = this.ledgerDrafts[draftId];
-      if (!draft || !dayjs(remindAt).isValid()) {
-        return false;
-      }
-
-      this.ledgerDrafts = {
-        ...this.ledgerDrafts,
-        [draftId]: {
-          ...draft,
-          remindAt: dayjs(remindAt).toISOString(),
-          status: "scheduled",
-          updatedAt: new Date().toISOString()
-        }
-      };
-      this.persistState();
-      return true;
-    },
-    markLedgerDraftPending(draftId: string) {
-      const draft = this.ledgerDrafts[draftId];
-      if (!draft) {
-        return;
-      }
-
-      this.ledgerDrafts = {
-        ...this.ledgerDrafts,
-        [draftId]: {
-          ...draft,
-          remindAt: undefined,
-          status: "pending",
-          updatedAt: new Date().toISOString()
-        }
-      };
-      this.persistState();
-    },
-    dismissLedgerDraft(draftId: string) {
-      const draft = this.ledgerDrafts[draftId];
-      if (!draft) {
-        return;
-      }
-
-      this.ledgerDrafts = {
-        ...this.ledgerDrafts,
-        [draftId]: {
-          ...draft,
-          status: "dismissed",
-          updatedAt: new Date().toISOString()
-        }
-      };
-      this.persistState();
-    },
-    completeLedgerDraft(draftId: string, input: ExpenseInput) {
-      const draft = this.ledgerDrafts[draftId];
-      if (!draft) {
-        return false;
-      }
-
-      const targetDate = input.date ?? draft.defaultDate;
-      const merchant = input.merchant.trim() || draft.merchant.trim() || WX_DEFAULT_MERCHANT;
-      const amount = Number.isFinite(input.amount) && input.amount > 0 ? input.amount : draft.amount;
-
-      const success = this.addExpense(targetDate, {
-        ...input,
-        amount,
-        merchant,
-        date: targetDate,
-        occurredAt: draft.occurredAt,
-        source: draft.source
-      });
-
-      if (!success) {
-        return false;
-      }
-
-      this.ledgerDrafts = {
-        ...this.ledgerDrafts,
-        [draftId]: {
-          ...draft,
-          merchant,
-          note: input.note?.trim() ?? draft.note,
-          defaultDate: targetDate,
-          status: "completed",
-          remindAt: undefined,
-          updatedAt: new Date().toISOString()
-        }
-      };
-      this.persistState();
-      return true;
-    },
-    updateLedgerDraftDraftData(draftId: string, payload: Partial<Pick<LedgerDraft, "merchant" | "note" | "defaultDate">>) {
-      const draft = this.ledgerDrafts[draftId];
-      if (!draft) {
-        return;
-      }
-
-      this.ledgerDrafts = {
-        ...this.ledgerDrafts,
-        [draftId]: {
-          ...draft,
-          merchant: payload.merchant?.trim() ?? draft.merchant,
-          note: payload.note?.trim() ?? draft.note,
-          defaultDate: payload.defaultDate ?? draft.defaultDate,
-          updatedAt: new Date().toISOString()
-        }
-      };
-      this.persistState();
-    },
     getDateTasks(date: ISODate) {
       return sortTasksForDisplay(this.tasksByDate[date] ?? []);
     },
@@ -805,9 +629,6 @@ export const useTaskStore = defineStore("task", {
     },
     getMonthExpenseSummary(date: ISODate) {
       return calculateExpenseSummary(collectRangeExpenses(this.expensesByDate, startOfMonth(date), endOfMonth(date)));
-    },
-    getLedgerDraft(draftId: string) {
-      return this.ledgerDrafts[draftId] ?? null;
     },
     clearInvalidDates() {
       const cleanedTasks = Object.entries(this.tasksByDate).filter(([dateKey]) => dayjs(dateKey).isValid());

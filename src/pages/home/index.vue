@@ -13,7 +13,6 @@ const {
   selectedDate,
   selectedDateTasks,
   completedCount,
-  pendingLedgerDraftCount,
   createVisible,
   editVisible,
   longTaskVisible,
@@ -91,11 +90,6 @@ const closeCreate = () => {
               <text class="primary-btn-text">Add</text>
             </view>
           </view>
-        </view>
-
-        <view v-if="pendingLedgerDraftCount > 0" class="ledger-banner">
-          <text class="ledger-banner-title">{{ pendingLedgerDraftCount }} pending payment draft{{ pendingLedgerDraftCount > 1 ? "s" : "" }}</text>
-          <text class="ledger-banner-text">Open Ledger to record them now or schedule reminders.</text>
         </view>
 
         <view v-if="selectedDateTasks.length === 0" class="empty-card">
@@ -269,27 +263,6 @@ const closeCreate = () => {
 
 .task-stack {
   padding-top: 6rpx;
-}
-
-.ledger-banner {
-  margin-bottom: 20rpx;
-  padding: 22rpx 24rpx;
-  border-radius: 28rpx;
-  background: rgba(46, 123, 194, 0.1);
-}
-
-.ledger-banner-title {
-  display: block;
-  color: var(--ink-main);
-  font-size: 28rpx;
-  font-weight: 800;
-}
-
-.ledger-banner-text {
-  display: block;
-  margin-top: 8rpx;
-  color: var(--ink-soft);
-  font-size: 22rpx;
 }
 
 .empty-card {
